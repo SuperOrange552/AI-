@@ -1,0 +1,3 @@
+http://127.0.0.1:4174   启动地址的地址
+
+命令行启动指令：npm run build   打包   npm run dev  启动

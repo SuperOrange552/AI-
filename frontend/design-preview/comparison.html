@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Visual Comparison</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07111f;
+      --panel: rgba(11, 27, 49, 0.78);
+      --panel-border: rgba(106, 191, 255, 0.18);
+      --text: #e9f4ff;
+      --muted: #8ea7bf;
+      --blue: #68d3ff;
+      --cyan: #2be7ff;
+      --violet: #8aa2ff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(54, 145, 255, 0.22), transparent 28%),
+        radial-gradient(circle at 85% 15%, rgba(52, 233, 255, 0.16), transparent 26%),
+        linear-gradient(180deg, #081220 0%, #040914 100%);
+      color: var(--text);
+      padding: 28px;
+    }
+
+    .page-title {
+      max-width: 1180px;
+      margin: 0 auto 22px;
+    }
+
+    .page-title h1 {
+      margin: 0 0 8px;
+      font-size: 30px;
+      letter-spacing: 0.04em;
+    }
+
+    .page-title p {
+      margin: 0;
+      color: #9cb2c8;
+      font-size: 14px;
+    }
+
+    .compare {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    .option {
+      position: relative;
+      border-radius: 30px;
+      overflow: hidden;
+      min-height: 930px;
+      border: 1px solid rgba(130, 191, 255, 0.14);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+    }
+
+    .option.light {
+      background:
+        radial-gradient(circle at 10% 15%, rgba(0, 203, 255, 0.20), transparent 24%),
+        radial-gradient(circle at 85% 10%, rgba(106, 154, 255, 0.25), transparent 22%),
+        linear-gradient(180deg, #08172c 0%, #071427 36%, #091b32 100%);
+    }
+
+    .option.dark {
+      background:
+        radial-gradient(circle at 78% 16%, rgba(81, 129, 255, 0.20), transparent 24%),
+        radial-gradient(circle at 18% 80%, rgba(0, 221, 255, 0.10), transparent 25%),
+        linear-gradient(180deg, #060b15 0%, #09111d 46%, #05070d 100%);
+    }
+
+    .label {
+      position: absolute;
+      top: 18px;
+      left: 18px;
+      z-index: 2;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: white;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+    }
+
+    .canvas {
+      position: relative;
+      padding: 28px;
+      height: 100%;
+    }
+
+    .shell {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      min-height: 874px;
+      border-radius: 28px;
+      overflow: hidden;
+      background: rgba(4, 12, 24, 0.40);
+      backdrop-filter: blur(18px);
+    }
+
+    .light .shell {
+      border: 1px solid rgba(117, 207, 255, 0.18);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.06),
+        0 26px 60px rgba(0, 24, 56, 0.34);
+    }
+
+    .dark .shell {
+      border: 1px solid rgba(128, 156, 201, 0.12);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.03),
+        0 34px 84px rgba(0, 0, 0, 0.52);
+    }
+
+    .sidebar {
+      padding: 24px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .light .sidebar {
+      background: linear-gradient(180deg, rgba(7, 28, 52, 0.92), rgba(8, 23, 43, 0.74));
+      border-right: 1px solid rgba(122, 205, 255, 0.12);
+    }
+
+    .dark .sidebar {
+      background: linear-gradient(180deg, rgba(8, 13, 23, 0.96), rgba(9, 15, 27, 0.88));
+      border-right: 1px solid rgba(129, 154, 196, 0.10);
+    }
+
+    .brand {
+      padding: 10px 12px 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .brand strong {
+      display: block;
+      font-size: 20px;
+      letter-spacing: 0.08em;
+    }
+
+    .brand span {
+      display: block;
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .menu {
+      display: grid;
+      gap: 10px;
+    }
+
+    .menu-item {
+      padding: 14px 16px;
+      border-radius: 16px;
+      color: #b4c7d8;
+      font-size: 14px;
+      border: 1px solid transparent;
+    }
+
+    .menu-item.active {
+      color: #f5fbff;
+    }
+
+    .light .menu-item.active {
+      background: linear-gradient(135deg, rgba(58, 145, 255, 0.22), rgba(40, 224, 255, 0.16));
+      border-color: rgba(123, 226, 255, 0.24);
+      box-shadow: 0 0 0 1px rgba(115, 209, 255, 0.08) inset;
+    }
+
+    .dark .menu-item.active {
+      background: linear-gradient(135deg, rgba(32, 52, 84, 0.92), rgba(15, 27, 46, 0.96));
+      border-color: rgba(116, 148, 196, 0.22);
+      box-shadow: 0 16px 28px rgba(0, 0, 0, 0.28);
+    }
+
+    .status {
+      margin-top: auto;
+      padding: 16px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      color: #c5d7e7;
+      font-size: 13px;
+    }
+
+    .content {
+      padding: 26px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    .search {
+      width: 360px;
+      height: 48px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      padding: 0 18px;
+      color: #91a8c2;
+      font-size: 13px;
+    }
+
+    .cta {
+      padding: 13px 20px;
+      border-radius: 16px;
+      color: white;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .light .cta {
+      background: linear-gradient(135deg, #39a1ff, #35f0ff);
+      box-shadow: 0 14px 30px rgba(0, 169, 255, 0.28);
+    }
+
+    .dark .cta {
+      background: linear-gradient(135deg, #1e375b, #22314c);
+      border: 1px solid rgba(110, 150, 214, 0.18);
+      box-shadow: 0 18px 30px rgba(0, 0, 0, 0.26);
+    }
+
+    .hero {
+      position: relative;
+      border-radius: 28px;
+      overflow: hidden;
+      padding: 34px;
+      min-height: 290px;
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 20px;
+      margin-bottom: 22px;
+    }
+
+    .light .hero {
+      background:
+        radial-gradient(circle at 78% 38%, rgba(42, 231, 255, 0.35), transparent 24%),
+        radial-gradient(circle at 70% 40%, rgba(66, 116, 255, 0.46), transparent 16%),
+        linear-gradient(135deg, rgba(13, 36, 69, 0.94), rgba(8, 26, 51, 0.84));
+      border: 1px solid rgba(120, 210, 255, 0.18);
+    }
+
+    .dark .hero {
+      background:
+        radial-gradient(circle at 79% 38%, rgba(64, 102, 186, 0.24), transparent 25%),
+        linear-gradient(135deg, rgba(9, 15, 26, 0.95), rgba(12, 19, 31, 0.88));
+      border: 1px solid rgba(123, 150, 189, 0.13);
+    }
+
+    .eyebrow {
+      display: inline-block;
+      margin-bottom: 14px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .light .eyebrow {
+      background: rgba(84, 184, 255, 0.16);
+      color: #a7ebff;
+    }
+
+    .dark .eyebrow {
+      background: rgba(68, 88, 116, 0.22);
+      color: #b7c5d8;
+    }
+
+    .hero h2 {
+      margin: 0 0 14px;
+      font-size: 38px;
+      line-height: 1.08;
+      letter-spacing: 0.02em;
+    }
+
+    .hero p {
+      margin: 0;
+      color: #9bb1c8;
+      font-size: 14px;
+      line-height: 1.7;
+      max-width: 540px;
+    }
+
+    .planet-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .planet {
+      width: 250px;
+      height: 250px;
+      border-radius: 50%;
+      position: relative;
+    }
+
+    .light .planet {
+      background:
+        radial-gradient(circle at 36% 32%, #d7ebff 0%, #89d0ff 22%, #3566d6 56%, #12233f 100%);
+      box-shadow:
+        0 0 40px rgba(95, 198, 255, 0.24),
+        0 0 120px rgba(76, 149, 255, 0.25);
+    }
+
+    .dark .planet {
+      background:
+        radial-gradient(circle at 36% 32%, #dbe5f6 0%, #839bbd 20%, #32435f 56%, #0a111c 100%);
+      box-shadow:
+        0 0 50px rgba(97, 114, 158, 0.18),
+        0 0 110px rgba(54, 81, 140, 0.14);
+    }
+
+    .ring {
+      position: absolute;
+      inset: 50%;
+      transform: translate(-50%, -50%) rotate(-18deg);
+      width: 340px;
+      height: 120px;
+      border-radius: 50%;
+      border: 1px solid rgba(124, 211, 255, 0.35);
+      opacity: 0.9;
+    }
+
+    .dark .ring {
+      border-color: rgba(112, 138, 183, 0.28);
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      border-radius: 22px;
+      padding: 20px;
+      min-height: 134px;
+    }
+
+    .light .card {
+      background: linear-gradient(180deg, rgba(12, 38, 66, 0.88), rgba(11, 28, 52, 0.74));
+      border: 1px solid rgba(117, 206, 255, 0.16);
+      box-shadow: 0 20px 35px rgba(0, 24, 56, 0.18);
+    }
+
+    .dark .card {
+      background: linear-gradient(180deg, rgba(10, 17, 29, 0.96), rgba(11, 18, 32, 0.90));
+      border: 1px solid rgba(109, 129, 164, 0.12);
+      box-shadow: 0 20px 35px rgba(0, 0, 0, 0.24);
+    }
+
+    .card .kicker {
+      color: #8bdcff;
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .dark .card .kicker {
+      color: #95a6bd;
+    }
+
+    .card strong {
+      display: block;
+      font-size: 30px;
+      margin-bottom: 10px;
+    }
+
+    .card span {
+      color: #98aec5;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .bottom {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 16px;
+    }
+
+    .panel {
+      border-radius: 24px;
+      padding: 24px;
+      min-height: 230px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .light .panel {
+      background: linear-gradient(180deg, rgba(9, 31, 58, 0.86), rgba(10, 24, 49, 0.74));
+      border: 1px solid rgba(119, 212, 255, 0.16);
+    }
+
+    .dark .panel {
+      background: linear-gradient(180deg, rgba(9, 16, 28, 0.95), rgba(10, 16, 26, 0.90));
+      border: 1px solid rgba(118, 139, 174, 0.11);
+    }
+
+    .panel h3 {
+      margin: 0 0 14px;
+      font-size: 20px;
+    }
+
+    .wave {
+      position: absolute;
+      left: -10%;
+      right: -10%;
+      bottom: 18px;
+      height: 120px;
+      background:
+        radial-gradient(circle at 20% 50%, rgba(57, 221, 255, 0.32), transparent 32%),
+        radial-gradient(circle at 55% 60%, rgba(85, 136, 255, 0.24), transparent 28%),
+        radial-gradient(circle at 80% 42%, rgba(31, 200, 255, 0.22), transparent 24%);
+      filter: blur(16px);
+      opacity: 0.75;
+    }
+
+    .dark .wave {
+      background:
+        radial-gradient(circle at 25% 50%, rgba(55, 83, 140, 0.22), transparent 32%),
+        radial-gradient(circle at 70% 50%, rgba(73, 110, 177, 0.16), transparent 30%);
+      opacity: 0.5;
+    }
+
+    .metrics {
+      display: flex;
+      gap: 12px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+
+    .metric {
+      min-width: 102px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      font-size: 12px;
+      color: #98b0c5;
+    }
+
+    .metric strong {
+      display: block;
+      color: #f4fbff;
+      font-size: 18px;
+      margin-bottom: 6px;
+    }
+
+    .notes {
+      max-width: 1440px;
+      margin: 20px auto 0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    .note {
+      border-radius: 20px;
+      padding: 18px 20px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #b0c3d6;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .note strong {
+      display: block;
+      color: white;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+
+    @media (max-width: 1200px) {
+      .compare,
+      .notes {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-title">
+    <h1>数字人后台改版方向对比</h1>
+    <p>同一套信息结构，两种视觉语言。左侧更年轻轻盈，右侧更高端克制。</p>
+  </div>
+
+  <div class="compare">
+    <section class="option light">
+      <div class="label">A / 轻科技蓝</div>
+      <div class="canvas">
+        <div class="shell">
+          <aside class="sidebar">
+            <div class="brand">
+              <strong>DAKA AI</strong>
+              <span>Digital Human Studio</span>
+            </div>
+            <div class="menu">
+              <div class="menu-item active">仪表盘</div>
+              <div class="menu-item">形象管理</div>
+              <div class="menu-item">声音管理</div>
+              <div class="menu-item">视频创作</div>
+              <div class="menu-item">视频列表</div>
+            </div>
+            <div class="status">系统状态良好<br />API 在线 · 训练队列 08</div>
+          </aside>
+
+          <main class="content">
+            <div class="topbar">
+              <div class="search">搜索数字人、音色或视频任务</div>
+              <div class="cta">+ 新建视频</div>
+            </div>
+
+            <section class="hero">
+              <div>
+                <div class="eyebrow">Creative Dashboard</div>
+                <h2>让数字人创作界面<br />更年轻，也更有未来感</h2>
+                <p>通过更通透的玻璃层、蓝青渐变、高亮主按钮和更有呼吸感的布局，把原来的后台页面升级成更轻盈、更愿意停留的 AI 创作工作台。</p>
+              </div>
+              <div class="planet-wrap">
+                <div class="planet"></div>
+                <div class="ring"></div>
+              </div>
+            </section>
+
+            <section class="cards">
+              <div class="card">
+                <div class="kicker">Avatars</div>
+                <strong>128</strong>
+                <span>数字人形象总量，采用更亮的数字展示和更清晰的层次区分。</span>
+              </div>
+              <div class="card">
+                <div class="kicker">Voices</div>
+                <strong>86</strong>
+                <span>语音库以卡片化方式承载，强化轻盈科技和快速浏览的感觉。</span>
+              </div>
+              <div class="card">
+                <div class="kicker">Videos</div>
+                <strong>342</strong>
+                <span>强调活跃产出氛围，让后台更像创作中枢，而不是传统管理页。</span>
+              </div>
+            </section>
+
+            <section class="bottom">
+              <div class="panel">
+                <h3>近期生成趋势</h3>
+                <p style="color:#98b0c5; max-width:420px;">更适合面向年轻团队、演示场景和产品展示，首屏记忆点会更强。</p>
+                <div class="metrics">
+                  <div class="metric"><strong>+24%</strong>点击意愿</div>
+                  <div class="metric"><strong>3.1x</strong>层次感</div>
+                  <div class="metric"><strong>Low</strong>压迫感</div>
+                </div>
+                <div class="wave"></div>
+              </div>
+              <div class="panel">
+                <h3>适配关键词</h3>
+                <p style="color:#98b0c5;">年轻、蓝青光感、玻璃质感、轻盈、创作平台、未来感。</p>
+              </div>
+            </section>
+          </main>
+        </div>
+      </div>
+    </section>
+
+    <section class="option dark">
+      <div class="label">B / 暗色控制台</div>
+      <div class="canvas">
+        <div class="shell">
+          <aside class="sidebar">
+            <div class="brand">
+              <strong>DAKA AI</strong>
+              <span>Digital Human Console</span>
+            </div>
+            <div class="menu">
+              <div class="menu-item active">仪表盘</div>
+              <div class="menu-item">形象管理</div>
+              <div class="menu-item">声音管理</div>
+              <div class="menu-item">视频创作</div>
+              <div class="menu-item">任务监控</div>
+            </div>
+            <div class="status">控制台在线<br />渲染引擎稳定 · 训练队列 08</div>
+          </aside>
+
+          <main class="content">
+            <div class="topbar">
+              <div class="search">按任务编号、模型名或资源状态检索</div>
+              <div class="cta">创建任务</div>
+            </div>
+
+            <section class="hero">
+              <div>
+                <div class="eyebrow">AI Operations Console</div>
+                <h2>更稳，更高级，<br />像真正的 AI 控制中枢</h2>
+                <p>用更克制的深色底、更细的发光边界和更规则的模块栅格，让后台从“普通管理页”升级成更专业的数字生产控制台。</p>
+              </div>
+              <div class="planet-wrap">
+                <div class="planet"></div>
+                <div class="ring"></div>
+              </div>
+            </section>
+
+            <section class="cards">
+              <div class="card">
+                <div class="kicker">Assets</div>
+                <strong>128</strong>
+                <span>更强调秩序感和可信度，视觉重心更稳，适合平台型产品气质。</span>
+              </div>
+              <div class="card">
+                <div class="kicker">Pipeline</div>
+                <strong>86</strong>
+                <span>卡片关系更理性，适合任务监控、数据看板和生产链路信息展示。</span>
+              </div>
+              <div class="card">
+                <div class="kicker">Output</div>
+                <strong>342</strong>
+                <span>整体更像一套 AI 基础设施后台，而不是内容运营风格页面。</span>
+              </div>
+            </section>
+
+            <section class="bottom">
+              <div class="panel">
+                <h3>任务与资源态势</h3>
+                <p style="color:#98b0c5; max-width:420px;">更适合 B 端、专业平台、投标演示或需要“可靠感”的产品包装。</p>
+                <div class="metrics">
+                  <div class="metric"><strong>High</strong>专业度</div>
+                  <div class="metric"><strong>2.6x</strong>高级感</div>
+                  <div class="metric"><strong>Mid</strong>年轻度</div>
+                </div>
+                <div class="wave"></div>
+              </div>
+              <div class="panel">
+                <h3>适配关键词</h3>
+                <p style="color:#98b0c5;">高端、控制台、稳重、专业、AI 平台、深色、克制光效。</p>
+              </div>
+            </section>
+          </main>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="notes">
+    <div class="note">
+      <strong>方向 A 更像什么</strong>
+      更适合你说的“年轻”和“科技感”一起要。它保留深色基底，但把按钮、卡片、光感和信息层级做得更轻、更亮，用户第一眼会觉得更新、更有活力。
+    </div>
+    <div class="note">
+      <strong>方向 B 更像什么</strong>
+      更偏高端 AI 平台和控制台，质感更成熟，商务感更强。如果你的客户偏企业、政府、方案型，这个方向会更稳。
+    </div>
+  </div>
+</body>
+</html>
